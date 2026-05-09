@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'add_pet_screen.dart';
+import 'settings_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -10,7 +11,6 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Safety check — if user logged out, return empty container
-    // main.dart's StreamBuilder will handle navigation to login screen
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       return const Scaffold(backgroundColor: Colors.white);
@@ -64,7 +64,13 @@ class ProfileScreen extends StatelessWidget {
                     onSelected: (value) async {
                       if (value == 'logout') {
                         await AuthService().signOut();
-                        // StreamBuilder in main.dart handles navigation
+                      } else if (value == 'settings') {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const SettingsScreen(),
+                          ),
+                        );
                       }
                     },
                     itemBuilder: (context) => [
@@ -77,6 +83,27 @@ class ProfileScreen extends StatelessWidget {
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
+                        ),
+                      ),
+                      const PopupMenuDivider(),
+                      const PopupMenuItem<String>(
+                        value: 'settings',
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.settings_outlined,
+                              color: Color(0xFFFF6B00),
+                              size: 18,
+                            ),
+                            SizedBox(width: 12),
+                            Text(
+                              'Settings',
+                              style: TextStyle(
+                                color: Color(0xFF1A1A1A),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       const PopupMenuDivider(),
@@ -113,7 +140,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               Text(
-                'Welcome back, ${user.email ?? 'User'}',
+                'Welcome back, ${user.email ?? user.phoneNumber ?? 'User'}',
                 style: const TextStyle(fontSize: 14, color: Colors.grey),
               ),
 
@@ -156,15 +183,12 @@ class ProfileScreen extends StatelessWidget {
 
               // PETS LIST — fetches from Firestore live
               StreamBuilder<QuerySnapshot>(
-                // This watches Firestore for changes live
-                // If new pet added → list updates automatically
                 stream: FirebaseFirestore.instance
                     .collection('users')
                     .doc(user.uid)
                     .collection('pets')
                     .snapshots(),
                 builder: (context, snapshot) {
-                  // Still loading
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(
                       child: CircularProgressIndicator(
@@ -173,7 +197,6 @@ class ProfileScreen extends StatelessWidget {
                     );
                   }
 
-                  // No pets yet — show empty state
                   if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
                     return Container(
                       width: double.infinity,
@@ -204,7 +227,6 @@ class ProfileScreen extends StatelessWidget {
                     );
                   }
 
-                  // Has pets — show each one as a card
                   final pets = snapshot.data!.docs;
                   return Column(
                     children: pets.map((pet) {
@@ -226,7 +248,6 @@ class ProfileScreen extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
-                            // Pet emoji avatar
                             Container(
                               width: 48,
                               height: 48,
@@ -242,7 +263,6 @@ class ProfileScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 14),
-                            // Pet details
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
