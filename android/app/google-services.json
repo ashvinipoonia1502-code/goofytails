@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "326143566453",
+    "firebase_url": "https://goofytails-b4753-default-rtdb.firebaseio.com",
+    "project_id": "goofytails-b4753",
+    "storage_bucket": "goofytails-b4753.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:326143566453:android:18e00fe1e08b8c970a8e3c",
+        "android_client_info": {
+          "package_name": "com.example.goofytails"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "326143566453-s3j9e4gaklk4mtjosv9i2i9ggnbdrmak.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.goofytails",
+            "certificate_hash": "4c24373360752a1326fdaf7e09db53d68843730b"
+          }
+        },
+        {
+          "client_id": "326143566453-19qgiugv9q5vfqcivmhk1h6e0r61b3jg.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBdi6CuUHBYcMTcRhGflA_h3aeOowLvzu0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "326143566453-19qgiugv9q5vfqcivmhk1h6e0r61b3jg.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "326143566453-7n8668rqj63af7qjjrn5qtgmq3tjb08a.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.goofytails"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
