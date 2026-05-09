@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/subscription_service.dart';
+import '../theme/app_theme.dart';
 
 class SubsScreen extends StatelessWidget {
   const SubsScreen({super.key});
@@ -16,71 +17,27 @@ class SubsScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // TOP BAR
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFF6B00),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Center(
-                              child: Text('🐾', style: TextStyle(fontSize: 18)),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Text(
-                            'GOOFYTAILS',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFFFF6B00),
-                            ),
-                          ),
-                        ],
-                      ),
-                      // const Icon(Icons.person_outline, size: 28),
-                    ],
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  const Text(
-                    'Subscriptions',
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-                  ),
-                  const Text(
-                    'Never run out of pet food again',
-                    style: TextStyle(color: Colors.grey, fontSize: 14),
-                  ),
-                ],
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+              child: AppTheme.screenHeader(
+                title: 'SUBSCRIPTIONS',
+                subtitle: 'Never run out of pet food again',
               ),
             ),
 
-            // SUBSCRIPTIONS LIST
+            const SizedBox(height: 8),
+
             Expanded(
               child: StreamBuilder<QuerySnapshot>(
                 stream: subService.getSubscriptions(),
                 builder: (context, snapshot) {
-                  // Loading
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(
                       child: CircularProgressIndicator(
-                        color: Color(0xFFFF6B00),
+                        color: AppTheme.primaryCoral,
                       ),
                     );
                   }
 
-                  // No subscriptions
                   if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
                     return _buildEmptyState();
                   }
@@ -90,13 +47,14 @@ class SubsScreen extends StatelessWidget {
                     return data['status'] != 'cancelled';
                   }).toList();
 
+                  if (subs.isEmpty) return _buildEmptyState();
+
                   return ListView.builder(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     itemCount: subs.length,
                     itemBuilder: (context, index) {
                       final data = subs[index].data() as Map<String, dynamic>;
                       final subId = subs[index].id;
-
                       return _SubCard(
                         data: data,
                         subId: subId,
@@ -113,7 +71,6 @@ class SubsScreen extends StatelessWidget {
     );
   }
 
-  // EMPTY STATE — no subscriptions yet
   Widget _buildEmptyState() {
     return Padding(
       padding: const EdgeInsets.all(24),
@@ -123,7 +80,7 @@ class SubsScreen extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(32),
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade300),
+              border: Border.all(color: AppTheme.lightGrey),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
@@ -150,12 +107,7 @@ class SubsScreen extends StatelessWidget {
                   height: 48,
                   child: ElevatedButton(
                     onPressed: () {},
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFFF6B00),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
+                    style: AppTheme.primaryButton,
                     child: const Text(
                       'Browse Shop',
                       style: TextStyle(
@@ -171,16 +123,12 @@ class SubsScreen extends StatelessWidget {
 
           const SizedBox(height: 32),
 
-          // WHY SUBSCRIBE section
-          const Align(
+          Align(
             alignment: Alignment.centerLeft,
-            child: Text(
-              'Why Subscribe?',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
+            child: Text('Why Subscribe?', style: AppTheme.subHeading),
           ),
           const SizedBox(height: 16),
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _WhyCard(title: 'Save 15%', subtitle: 'On every order'),
@@ -194,7 +142,6 @@ class SubsScreen extends StatelessWidget {
   }
 }
 
-// SUBSCRIPTION CARD
 class _SubCard extends StatelessWidget {
   final Map<String, dynamic> data;
   final String subId;
@@ -213,7 +160,6 @@ class _SubCard extends StatelessWidget {
     final isPaused = status == 'paused';
     final isCancelled = status == 'cancelled';
 
-    // Format next billing date
     String nextBilling = '';
     if (data['nextBillingDate'] != null) {
       final date = DateTime.parse(data['nextBillingDate']);
@@ -222,39 +168,22 @@ class _SubCard extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isCancelled ? Colors.grey.shade200 : const Color(0xFFEEEEEE),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      decoration: AppTheme.cardDecoration,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // TOP ROW — name + status badge
+            // NAME + STATUS
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
                   child: Text(
                     data['productName'] ?? '',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                    ),
+                    style: AppTheme.bodyBold,
                   ),
                 ),
-                // STATUS BADGE
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -286,20 +215,18 @@ class _SubCard extends StatelessWidget {
 
             const SizedBox(height: 12),
 
-            // PRICE + FREQUENCY ROW
+            // PRICE ROW
             Row(
               children: [
-                // Discounted price
                 Text(
                   '₹${(data['discountedPrice'] as num).toStringAsFixed(2)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFFFF6B00),
+                    color: AppTheme.primaryCoral,
                   ),
                 ),
                 const SizedBox(width: 8),
-                // Original price crossed out
                 Text(
                   '₹${(data['originalPrice'] as num).toStringAsFixed(0)}',
                   style: const TextStyle(
@@ -309,21 +236,18 @@ class _SubCard extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                // Frequency badge
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF5F5F5),
+                    color: AppTheme.backgroundGrey,
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
                     data['frequency']?.toUpperCase() ?? '',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey,
+                    style: AppTheme.caption.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -333,20 +257,14 @@ class _SubCard extends StatelessWidget {
 
             const SizedBox(height: 8),
 
-            // NEXT BILLING DATE
             if (!isCancelled)
-              Text(
-                'Next delivery: $nextBilling',
-                style: const TextStyle(color: Colors.grey, fontSize: 13),
-              ),
+              Text('Next delivery: $nextBilling', style: AppTheme.caption),
 
             const SizedBox(height: 16),
 
-            // ACTION BUTTONS
             if (!isCancelled)
               Row(
                 children: [
-                  // PAUSE or RESUME button
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () async {
@@ -360,29 +278,27 @@ class _SubCard extends StatelessWidget {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        side: const BorderSide(color: Color(0xFFFF6B00)),
+                        side: BorderSide(color: AppTheme.primaryCoral),
                       ),
                       child: Text(
                         isActive ? 'Pause' : 'Resume',
-                        style: const TextStyle(
-                          color: Color(0xFFFF6B00),
+                        style: TextStyle(
+                          color: AppTheme.primaryCoral,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 12),
-                  // CANCEL button
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () async {
-                        // Show confirmation dialog
                         final confirm = await showDialog<bool>(
                           context: context,
                           builder: (context) => AlertDialog(
                             title: const Text('Cancel Subscription'),
                             content: const Text(
-                              'Are you sure you want to cancel this subscription?',
+                              'Are you sure you want to cancel?',
                             ),
                             actions: [
                               TextButton(
@@ -399,7 +315,6 @@ class _SubCard extends StatelessWidget {
                             ],
                           ),
                         );
-
                         if (confirm == true) {
                           await subService.cancelSubscription(subId);
                         }
@@ -428,7 +343,6 @@ class _SubCard extends StatelessWidget {
   }
 }
 
-// WHY SUBSCRIBE card
 class _WhyCard extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -441,17 +355,14 @@ class _WhyCard extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(
-            color: Color(0xFFFF6B00),
+          style: TextStyle(
+            color: AppTheme.primaryCoral,
             fontWeight: FontWeight.bold,
             fontSize: 14,
           ),
         ),
         const SizedBox(height: 4),
-        Text(
-          subtitle,
-          style: const TextStyle(color: Colors.grey, fontSize: 12),
-        ),
+        Text(subtitle, style: AppTheme.caption),
       ],
     );
   }

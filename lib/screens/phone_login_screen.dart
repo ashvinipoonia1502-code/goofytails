@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/auth_service.dart';
+import '../theme/app_theme.dart';
+import 'home_screen.dart';
 
 class PhoneLoginScreen extends StatefulWidget {
   const PhoneLoginScreen({super.key});
@@ -14,40 +16,26 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
   final TextEditingController _otpController = TextEditingController();
   final AuthService _authService = AuthService();
 
-  // Tracks which step we're on
-  // false = phone number screen
-  // true = OTP entry screen
   bool _otpSent = false;
-
-  // Stores Firebase's verification ID after OTP is sent
-  // We need this to verify the OTP later
   String _verificationId = '';
-
   bool _isLoading = false;
   String? _errorMessage;
 
-  // SEND OTP HANDLER
   void _sendOTP() async {
     final phone = _phoneController.text.trim();
-
-    // Validation
     if (phone.isEmpty || phone.length != 10) {
-      setState(() {
-        _errorMessage = 'Please enter a valid 10-digit phone number';
-      });
+      setState(
+        () => _errorMessage = 'Please enter a valid 10-digit phone number',
+      );
       return;
     }
-
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
-
-    // Call sendOTP — note we add +91 country code
     await _authService.sendOTP(
       phoneNumber: '+91$phone',
       onCodeSent: (verificationId) {
-        // OTP sent successfully — switch to OTP entry screen
         setState(() {
           _verificationId = verificationId;
           _otpSent = true;
@@ -55,7 +43,6 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
         });
       },
       onError: (error) {
-        // OTP failed
         setState(() {
           _errorMessage = error;
           _isLoading = false;
@@ -64,41 +51,32 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
     );
   }
 
-  // VERIFY OTP HANDLER
   void _verifyOTP() async {
     final otp = _otpController.text.trim();
-
     if (otp.length != 6) {
-      setState(() {
-        _errorMessage = 'Please enter the 6-digit OTP';
-      });
+      setState(() => _errorMessage = 'Please enter the 6-digit OTP');
       return;
     }
-
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
-
     final error = await _authService.verifyOTP(
       verificationId: _verificationId,
       smsCode: otp,
     );
-
-    // Check if widget is still mounted before calling setState
     if (!mounted) return;
-
     if (error != null) {
       setState(() {
         _isLoading = false;
         _errorMessage = error;
       });
     } else {
-      // Success! Pop this screen so main.dart's StreamBuilder shows HomeScreen
-      setState(() {
-        _isLoading = false;
-      });
-      Navigator.of(context).pop();
+      setState(() => _isLoading = false);
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (context) => const HomeScreen()),
+        (route) => false,
+      );
     }
   }
 
@@ -106,39 +84,35 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black),
-      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const SizedBox(height: 32),
+
+              // LOGO
+              AppTheme.logo,
+
               const SizedBox(height: 24),
 
               // HEADING
               Text(
-                _otpSent ? 'Enter OTP' : 'Login with Phone',
-                style: const TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A1A1A),
-                ),
+                _otpSent ? 'ENTER OTP' : 'PHONE LOGIN',
+                style: AppTheme.heading,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Text(
                 _otpSent
                     ? 'We sent a 6-digit code to +91 ${_phoneController.text}'
                     : 'Enter your phone number to continue',
-                style: const TextStyle(fontSize: 16, color: Colors.grey),
+                style: AppTheme.body,
               ),
 
-              const SizedBox(height: 40),
+              const SizedBox(height: 36),
 
-              // SHOW PHONE INPUT OR OTP INPUT BASED ON _otpSent
+              // PHONE OR OTP INPUT
               if (!_otpSent) _buildPhoneInput() else _buildOTPInput(),
 
               const SizedBox(height: 16),
@@ -173,7 +147,7 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                   ),
                 ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 28),
 
               // ACTION BUTTON
               SizedBox(
@@ -184,25 +158,22 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                       ? null
                       : (_otpSent ? _verifyOTP : _sendOTP),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFF6B00),
+                    backgroundColor: AppTheme.primaryCoral,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
+                    elevation: 0,
                   ),
                   child: _isLoading
                       ? const CircularProgressIndicator(color: Colors.white)
                       : Text(
                           _otpSent ? 'Verify OTP' : 'Send OTP',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: AppTheme.buttonText,
                         ),
                 ),
               ),
 
-              // CHANGE NUMBER (only on OTP screen)
+              // CHANGE NUMBER
               if (_otpSent)
                 Center(
                   child: TextButton(
@@ -213,15 +184,17 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                         _errorMessage = null;
                       });
                     },
-                    child: const Text(
+                    child: Text(
                       'Change phone number',
-                      style: TextStyle(
-                        color: Color(0xFFFF6B00),
+                      style: AppTheme.body.copyWith(
+                        color: AppTheme.primaryCoral,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
                 ),
+
+              const SizedBox(height: 24),
             ],
           ),
         ),
@@ -229,15 +202,11 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
     );
   }
 
-  // PHONE NUMBER INPUT FIELD
   Widget _buildPhoneInput() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Phone Number',
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-        ),
+        Text('Phone Number', style: AppTheme.bodyBold),
         const SizedBox(height: 8),
         TextField(
           controller: _phoneController,
@@ -260,7 +229,7 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
             hintText: '10-digit number',
             hintStyle: const TextStyle(color: Colors.grey),
             filled: true,
-            fillColor: const Color(0xFFF5F5F5),
+            fillColor: AppTheme.backgroundGrey,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none,
@@ -271,15 +240,11 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
     );
   }
 
-  // OTP INPUT FIELD
   Widget _buildOTPInput() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          '6-Digit OTP',
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-        ),
+        Text('6-Digit OTP', style: AppTheme.bodyBold),
         const SizedBox(height: 8),
         TextField(
           controller: _otpController,
@@ -297,7 +262,7 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
             hintText: '------',
             hintStyle: const TextStyle(color: Colors.grey, letterSpacing: 8),
             filled: true,
-            fillColor: const Color(0xFFF5F5F5),
+            fillColor: AppTheme.backgroundGrey,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none,

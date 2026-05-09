@@ -3,6 +3,7 @@ import 'profile_screen.dart';
 import 'shop_screen.dart';
 import 'subs_screen.dart';
 import 'wallet_screen.dart';
+import '../theme/app_theme.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -41,7 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
           });
         },
         type: BottomNavigationBarType.fixed,
-        selectedItemColor: const Color(0xFFFF6B00),
+        selectedItemColor: AppTheme.primaryCoral,
         unselectedItemColor: Colors.grey,
         selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
         items: const [

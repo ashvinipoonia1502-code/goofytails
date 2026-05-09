@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'product_detail_screen.dart';
 import 'subscribe_sheet.dart';
+import '../theme/app_theme.dart';
 
 class ShopScreen extends StatefulWidget {
   const ShopScreen({super.key});
@@ -24,51 +25,18 @@ class _ShopScreenState extends State<ShopScreen> {
           children: [
             // TOP SECTION
             Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // TOP BAR
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFF6B00),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Center(
-                              child: Text('🐾', style: TextStyle(fontSize: 18)),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Text(
-                            'GOOFYTAILS',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFFFF6B00),
-                            ),
-                          ),
-                        ],
-                      ),
-                      // const Icon(Icons.person_outline, size: 28),
-                    ],
+                  // HEADER — same logo/heading/spacing as every screen
+                  AppTheme.screenHeader(
+                    title: 'SHOP',
+                    subtitle: 'Premium nutrition for Goofy Tails',
                   ),
-                  const SizedBox(height: 20),
-                  const Text(
-                    'Shop',
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-                  ),
-                  const Text(
-                    'Premium nutrition for Goofy Tails',
-                    style: TextStyle(color: Colors.grey, fontSize: 14),
-                  ),
-                  const SizedBox(height: 20),
+
+                  const SizedBox(height: 16),
+
                   // FILTER BUTTONS
                   Row(
                     children: [
@@ -95,6 +63,8 @@ class _ShopScreenState extends State<ShopScreen> {
               ),
             ),
 
+            const SizedBox(height: 12),
+
             // PRODUCTS GRID
             Expanded(
               child: StreamBuilder<QuerySnapshot>(
@@ -110,7 +80,7 @@ class _ShopScreenState extends State<ShopScreen> {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(
                       child: CircularProgressIndicator(
-                        color: Color(0xFFFF6B00),
+                        color: AppTheme.primaryCoral,
                       ),
                     );
                   }
@@ -175,7 +145,7 @@ class _FilterButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFFF6B00) : const Color(0xFFF5F5F5),
+          color: isSelected ? AppTheme.primaryCoral : AppTheme.backgroundGrey,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
@@ -213,18 +183,7 @@ class _ProductCard extends StatelessWidget {
         );
       },
       child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFEEEEEE)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
+        decoration: AppTheme.cardDecoration,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -237,7 +196,7 @@ class _ProductCard extends StatelessWidget {
               child: Container(
                 height: 120,
                 width: double.infinity,
-                color: const Color(0xFFFAFAFA),
+                color: AppTheme.backgroundGrey,
                 padding: const EdgeInsets.all(8),
                 child: imageUrl.isNotEmpty
                     ? CachedNetworkImage(
@@ -249,7 +208,7 @@ class _ProductCard extends StatelessWidget {
                         },
                         placeholder: (context, url) => const Center(
                           child: CircularProgressIndicator(
-                            color: Color(0xFFFF6B00),
+                            color: AppTheme.primaryCoral,
                             strokeWidth: 2,
                           ),
                         ),
@@ -279,7 +238,7 @@ class _ProductCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: category == 'dog'
                             ? const Color(0xFFE8F4FD)
-                            : const Color(0xFFFFF0E6),
+                            : AppTheme.lightCoral,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -289,7 +248,7 @@ class _ProductCard extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                           color: category == 'dog'
                               ? const Color(0xFF3B82F6)
-                              : const Color(0xFFFF6B00),
+                              : AppTheme.primaryCoral,
                         ),
                       ),
                     ),
@@ -298,11 +257,7 @@ class _ProductCard extends StatelessWidget {
                     // PRODUCT NAME
                     Text(
                       product['name'] ?? '',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF1A1A1A),
-                      ),
+                      style: AppTheme.bodyBold.copyWith(fontSize: 13),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -311,10 +266,9 @@ class _ProductCard extends StatelessWidget {
                     // PRICE
                     Text(
                       '₹${(product['price'] as num?)?.toStringAsFixed(0) ?? '0'}',
-                      style: const TextStyle(
+                      style: AppTheme.bodyBold.copyWith(
                         fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFFFF6B00),
+                        color: AppTheme.primaryCoral,
                       ),
                     ),
 
@@ -338,7 +292,7 @@ class _ProductCard extends StatelessWidget {
                           );
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFFF6B00),
+                          backgroundColor: AppTheme.primaryCoral,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),

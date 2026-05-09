@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../theme/app_theme.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -10,12 +11,9 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  // Notification toggle states
-  // We'll save these to Firestore later
   bool _deliveryUpdates = true;
   bool _subscriptionReminders = true;
   bool _promotionalOffers = false;
-
   bool _loading = true;
 
   @override
@@ -24,11 +22,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _loadNotificationPrefs();
   }
 
-  // Load saved preferences from Firestore
   Future<void> _loadNotificationPrefs() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
-
     try {
       final doc = await FirebaseFirestore.instance
           .collection('users')
@@ -36,7 +32,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           .collection('settings')
           .doc('notifications')
           .get();
-
       if (doc.exists && mounted) {
         final data = doc.data()!;
         setState(() {
@@ -53,18 +48,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  // Save notification toggle to Firestore
   Future<void> _saveNotificationPref(String key, bool value) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
-
     await FirebaseFirestore.instance
         .collection('users')
         .doc(user.uid)
         .collection('settings')
         .doc('notifications')
         .set({key: value}, SetOptions(merge: true));
-    // merge: true means: only update this field, don't replace whole doc
   }
 
   @override
@@ -72,26 +64,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final user = FirebaseAuth.instance.currentUser;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppTheme.backgroundGrey,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black),
-        title: const Text(
-          'Settings',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
-        ),
+        iconTheme: IconThemeData(color: AppTheme.darkText),
+        title: Text('Settings', style: AppTheme.subHeading),
       ),
       body: _loading
-          ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFFFF6B00)),
+          ? Center(
+              child: CircularProgressIndicator(color: AppTheme.primaryCoral),
             )
           : SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // ACCOUNT INFO CARD
+                  // ACCOUNT
                   _buildSectionTitle('Account'),
                   Container(
                     padding: const EdgeInsets.all(16),
@@ -104,13 +93,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Container(
                           width: 48,
                           height: 48,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFFFF0E6),
+                          decoration: BoxDecoration(
+                            color: AppTheme.lightCoral,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.person,
-                            color: Color(0xFFFF6B00),
+                            color: AppTheme.primaryCoral,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -120,19 +109,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             children: [
                               Text(
                                 user?.email ?? user?.phoneNumber ?? 'User',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                ),
+                                style: AppTheme.bodyBold,
                               ),
                               const SizedBox(height: 2),
-                              const Text(
-                                'Logged in',
-                                style: TextStyle(
-                                  color: Colors.grey,
-                                  fontSize: 12,
-                                ),
-                              ),
+                              Text('Logged in', style: AppTheme.caption),
                             ],
                           ),
                         ),
@@ -142,13 +122,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                   const SizedBox(height: 24),
 
-                  // ADDRESS BOOK SECTION
+                  // ADDRESS BOOK
                   _buildSectionTitle('Address Book'),
                   _buildAddressList(user),
 
                   const SizedBox(height: 24),
 
-                  // NOTIFICATIONS SECTION
+                  // NOTIFICATIONS
                   _buildSectionTitle('Notifications'),
                   Container(
                     decoration: BoxDecoration(
@@ -195,7 +175,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                   const SizedBox(height: 24),
 
-                  // ABOUT SECTION
+                  // ABOUT
                   _buildSectionTitle('About'),
                   Container(
                     decoration: BoxDecoration(
@@ -232,29 +212,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  // Section title (e.g., "Account", "Notifications")
   Widget _buildSectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(left: 4, bottom: 8),
       child: Text(
-        title,
-        style: const TextStyle(
-          fontSize: 13,
+        title.toUpperCase(),
+        style: AppTheme.caption.copyWith(
           fontWeight: FontWeight.bold,
-          color: Colors.grey,
           letterSpacing: 0.5,
         ),
       ),
     );
   }
 
-  // ADDRESS LIST — fetches addresses from Firestore live
   Widget _buildAddressList(User? user) {
     if (user == null) return const SizedBox.shrink();
-
     return Column(
       children: [
-        // Address list from Firestore
         StreamBuilder<QuerySnapshot>(
           stream: FirebaseFirestore.instance
               .collection('users')
@@ -269,14 +243,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Center(
-                  child: CircularProgressIndicator(color: Color(0xFFFF6B00)),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    color: AppTheme.primaryCoral,
+                  ),
                 ),
               );
             }
-
             if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-              // No addresses yet
               return Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
@@ -284,24 +258,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Column(
+                child: Column(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.location_off_outlined,
                       size: 40,
                       color: Colors.grey,
                     ),
-                    SizedBox(height: 8),
-                    Text(
-                      'No addresses saved',
-                      style: TextStyle(color: Colors.grey, fontSize: 13),
-                    ),
+                    const SizedBox(height: 8),
+                    Text('No addresses saved', style: AppTheme.caption),
                   ],
                 ),
               );
             }
-
-            // Show address list
             final addresses = snapshot.data!.docs;
             return Container(
               decoration: BoxDecoration(
@@ -324,25 +293,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
             );
           },
         ),
-
         const SizedBox(height: 12),
-
-        // Add Address button
         SizedBox(
           width: double.infinity,
           child: OutlinedButton.icon(
             onPressed: () => _showAddAddressSheet(user.uid),
-            icon: const Icon(Icons.add, color: Color(0xFFFF6B00)),
-            label: const Text(
+            icon: Icon(Icons.add, color: AppTheme.primaryCoral),
+            label: Text(
               'Add New Address',
               style: TextStyle(
-                color: Color(0xFFFF6B00),
+                color: AppTheme.primaryCoral,
                 fontWeight: FontWeight.bold,
               ),
             ),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 14),
-              side: const BorderSide(color: Color(0xFFFF6B00)),
+              side: BorderSide(color: AppTheme.primaryCoral),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -353,7 +319,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  // Single address card
   Widget _buildAddressTile(
     String addressId,
     Map<String, dynamic> data,
@@ -363,23 +328,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
       leading: Container(
         width: 40,
         height: 40,
-        decoration: const BoxDecoration(
-          color: Color(0xFFFFF0E6),
+        decoration: BoxDecoration(
+          color: AppTheme.lightCoral,
           shape: BoxShape.circle,
         ),
-        child: const Icon(
-          Icons.location_on,
-          color: Color(0xFFFF6B00),
-          size: 20,
-        ),
+        child: Icon(Icons.location_on, color: AppTheme.primaryCoral, size: 20),
       ),
-      title: Text(
-        data['label'] ?? 'Address',
-        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-      ),
+      title: Text(data['label'] ?? 'Address', style: AppTheme.bodyBold),
       subtitle: Text(
         data['fullAddress'] ?? '',
-        style: const TextStyle(color: Colors.grey, fontSize: 12),
+        style: AppTheme.caption,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
       ),
@@ -390,7 +348,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  // Delete address with confirmation
   Future<void> _deleteAddress(String userId, String addressId) async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -409,7 +366,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
-
     if (confirm == true) {
       await FirebaseFirestore.instance
           .collection('users')
@@ -420,11 +376,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  // Show bottom sheet to add a new address
   void _showAddAddressSheet(String userId) {
     final labelController = TextEditingController();
     final addressController = TextEditingController();
-
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -455,17 +409,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
-                'Add New Address',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-              ),
+              Text('Add New Address', style: AppTheme.subHeading),
               const SizedBox(height: 20),
-              const Text(
+              Text(
                 'LABEL',
-                style: TextStyle(
-                  fontSize: 12,
+                style: AppTheme.caption.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: Colors.grey,
+                  letterSpacing: 1,
                 ),
               ),
               const SizedBox(height: 8),
@@ -474,7 +424,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 decoration: InputDecoration(
                   hintText: 'Home, Office, etc.',
                   filled: true,
-                  fillColor: const Color(0xFFF5F5F5),
+                  fillColor: AppTheme.backgroundGrey,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide.none,
@@ -482,12 +432,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'FULL ADDRESS',
-                style: TextStyle(
-                  fontSize: 12,
+                style: AppTheme.caption.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: Colors.grey,
+                  letterSpacing: 1,
                 ),
               ),
               const SizedBox(height: 8),
@@ -497,7 +446,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 decoration: InputDecoration(
                   hintText: 'Street, City, State, PIN',
                   filled: true,
-                  fillColor: const Color(0xFFF5F5F5),
+                  fillColor: AppTheme.backgroundGrey,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide.none,
@@ -513,7 +462,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     final label = labelController.text.trim();
                     final address = addressController.text.trim();
                     if (label.isEmpty || address.isEmpty) return;
-
                     await FirebaseFirestore.instance
                         .collection('users')
                         .doc(userId)
@@ -523,23 +471,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           'fullAddress': address,
                           'createdAt': DateTime.now().toIso8601String(),
                         });
-
                     if (context.mounted) Navigator.pop(context);
                   },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFF6B00),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text(
-                    'Save Address',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  style: AppTheme.primaryButton,
+                  child: Text('Save Address', style: AppTheme.buttonText),
                 ),
               ),
             ],
@@ -549,7 +484,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  // Toggle tile (for notification switches)
   Widget _buildToggleTile({
     required IconData icon,
     required String title,
@@ -561,27 +495,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
       secondary: Container(
         width: 40,
         height: 40,
-        decoration: const BoxDecoration(
-          color: Color(0xFFFFF0E6),
+        decoration: BoxDecoration(
+          color: AppTheme.lightCoral,
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, color: const Color(0xFFFF6B00), size: 20),
+        child: Icon(icon, color: AppTheme.primaryCoral, size: 20),
       ),
-      title: Text(
-        title,
-        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-      ),
-      subtitle: Text(
-        subtitle,
-        style: const TextStyle(color: Colors.grey, fontSize: 12),
-      ),
+      title: Text(title, style: AppTheme.bodyBold),
+      subtitle: Text(subtitle, style: AppTheme.caption),
       value: value,
       onChanged: onChanged,
-      activeThumbColor: const Color(0xFFFF6B00),
+      activeColor: AppTheme.primaryCoral,
     );
   }
 
-  // Static tile (App Version, Privacy, etc.)
   Widget _buildLinkTile({
     required IconData icon,
     required String title,
@@ -592,21 +519,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       leading: Container(
         width: 40,
         height: 40,
-        decoration: const BoxDecoration(
-          color: Color(0xFFFFF0E6),
+        decoration: BoxDecoration(
+          color: AppTheme.lightCoral,
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, color: const Color(0xFFFF6B00), size: 20),
+        child: Icon(icon, color: AppTheme.primaryCoral, size: 20),
       ),
-      title: Text(
-        title,
-        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-      ),
+      title: Text(title, style: AppTheme.bodyBold),
       trailing: trailing != null
-          ? Text(
-              trailing,
-              style: const TextStyle(color: Colors.grey, fontSize: 13),
-            )
+          ? Text(trailing, style: AppTheme.caption)
           : const Icon(Icons.chevron_right, color: Colors.grey),
       onTap: onTap,
     );

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../services/auth_service.dart';
-import 'home_screen.dart';
 import 'phone_login_screen.dart';
+import '../theme/app_theme.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -11,87 +12,55 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  // Controls what user types in email box
   final TextEditingController _emailController = TextEditingController();
-  // Controls what user types in password box
   final TextEditingController _passwordController = TextEditingController();
-  // Our auth service — the brain
   final AuthService _authService = AuthService();
-
-  // isLoading = true means show spinning circle
-  // isLoading = false means show normal button
   bool _isLoading = false;
-
-  // isSignUp = true means user is creating new account
-  // isSignUp = false means user is logging in
   bool _isSignUp = false;
-
-  // This stores any error message to show user
   String? _errorMessage;
 
-  // GOOGLE SIGN IN HANDLER
   void _handleGoogleSignIn() async {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
-
     final error = await _authService.signInWithGoogle();
-
     setState(() {
       _isLoading = false;
     });
-
     if (error != null) {
       setState(() {
         _errorMessage = error;
       });
-    } else {
-      // Success — go to home screen
     }
   }
 
-  // This function handles both login AND signup
   void _handleAuth() async {
-    // Get what user typed — .trim() removes accidental spaces
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
-
-    // Check if fields are empty
     if (email.isEmpty || password.isEmpty) {
       setState(() {
         _errorMessage = 'Please enter your email and password';
       });
-      return; // Stop here — don't continue
+      return;
     }
-
-    // Show loading spinner
     setState(() {
       _isLoading = true;
-      _errorMessage = null; // Clear any old error
+      _errorMessage = null;
     });
-
-    // Call sign up OR sign in based on which mode we're in
     String? error;
     if (_isSignUp) {
       error = await _authService.signUp(email: email, password: password);
     } else {
       error = await _authService.signIn(email: email, password: password);
     }
-
-    // Hide loading spinner
     setState(() {
       _isLoading = false;
     });
-
     if (error != null) {
-      // There was an error — show it
       setState(() {
         _errorMessage = error;
       });
-    } else {
-      // Success! Go to home screen
-      // pushReplacement means user can't go back to login
     }
   }
 
@@ -101,64 +70,28 @@ class _LoginScreenState extends State<LoginScreen> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          // SingleChildScrollView allows page to scroll
-          // when keyboard opens on small phones
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 48),
-
-              // LOGO
-              // LOGO
-              Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFF6B00),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Center(
-                      child: Text('🐾', style: TextStyle(fontSize: 20)),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  const Text(
-                    'GOOFYTAILS',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFFFF6B00),
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 32),
+              AppTheme.screenHeader(
+                title: _isSignUp ? 'CREATE ACCOUNT' : 'WELCOME BACK',
+                subtitle: _isSignUp
+                    ? 'Sign up to get started'
+                    : 'Sign in to continue',
               ),
 
-              const SizedBox(height: 48),
-
-              // HEADING — changes based on login or signup mode
-              Text(
-                _isSignUp ? 'Create Account' : 'Welcome back',
-                style: const TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A1A1A),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _isSignUp ? 'Sign up to get started' : 'Sign in to continue',
-                style: const TextStyle(fontSize: 16, color: Colors.grey),
-              ),
-
-              const SizedBox(height: 40),
+              const SizedBox(height: 36),
 
               // EMAIL FIELD
-              const Text(
+              Text(
                 'Email',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                style: GoogleFonts.raleway(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.darkText,
+                ),
               ),
               const SizedBox(height: 8),
               TextField(
@@ -168,7 +101,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   hintText: 'Enter your email',
                   hintStyle: const TextStyle(color: Colors.grey),
                   filled: true,
-                  fillColor: const Color(0xFFF5F5F5),
+                  fillColor: AppTheme.backgroundGrey,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide.none,
@@ -179,9 +112,13 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 20),
 
               // PASSWORD FIELD
-              const Text(
+              Text(
                 'Password',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                style: GoogleFonts.raleway(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.darkText,
+                ),
               ),
               const SizedBox(height: 8),
               TextField(
@@ -191,7 +128,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   hintText: 'Enter your password',
                   hintStyle: const TextStyle(color: Colors.grey),
                   filled: true,
-                  fillColor: const Color(0xFFF5F5F5),
+                  fillColor: AppTheme.backgroundGrey,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide.none,
@@ -201,7 +138,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 16),
 
-              // ERROR MESSAGE — only shows if there's an error
+              // ERROR MESSAGE
               if (_errorMessage != null)
                 Container(
                   padding: const EdgeInsets.all(12),
@@ -231,38 +168,35 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
 
-              const SizedBox(height: 32),
+              const SizedBox(height: 28),
 
-              // MAIN BUTTON — Sign In or Create Account
+              // SIGN IN BUTTON
               SizedBox(
                 width: double.infinity,
                 height: 56,
                 child: ElevatedButton(
-                  // If loading → do nothing (button disabled)
-                  // If not loading → call _handleAuth
                   onPressed: _isLoading ? null : _handleAuth,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFF6B00),
+                    backgroundColor: AppTheme.primaryCoral,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
+                    elevation: 0,
                   ),
                   child: _isLoading
-                      // Show spinning circle while waiting for Firebase
                       ? const CircularProgressIndicator(color: Colors.white)
-                      // Show button text normally
                       : Text(
                           _isSignUp ? 'Create Account' : 'Sign In',
-                          style: const TextStyle(
+                          style: GoogleFonts.raleway(
                             color: Colors.white,
                             fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                 ),
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
 
               // OR DIVIDER
               const Row(
@@ -276,9 +210,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 ],
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
 
-              // GOOGLE BUTTON — coming later
+              // GOOGLE BUTTON
               SizedBox(
                 width: double.infinity,
                 height: 56,
@@ -290,10 +224,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     side: const BorderSide(color: Colors.grey),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
+                      const Text(
                         'G  ',
                         style: TextStyle(
                           fontSize: 20,
@@ -303,19 +237,20 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       Text(
                         'Continue with Google',
-                        style: TextStyle(
-                          color: Color(0xFF1A1A1A),
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
+                        style: GoogleFonts.raleway(
+                          color: AppTheme.darkText,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
+
               const SizedBox(height: 12),
 
-              // PHONE LOGIN BUTTON
+              // PHONE BUTTON
               SizedBox(
                 width: double.infinity,
                 height: 56,
@@ -334,21 +269,21 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     side: const BorderSide(color: Colors.grey),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.phone_outlined,
-                        color: Color(0xFFFF6B00),
+                        color: AppTheme.primaryCoral,
                         size: 22,
                       ),
-                      SizedBox(width: 12),
+                      const SizedBox(width: 12),
                       Text(
                         'Continue with Phone',
-                        style: TextStyle(
-                          color: Color(0xFF1A1A1A),
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
+                        style: GoogleFonts.raleway(
+                          color: AppTheme.darkText,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -358,9 +293,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 24),
 
-              // TOGGLE between Login and Signup
-              // If on login → shows "Don't have account? Sign Up"
-              // If on signup → shows "Already have account? Sign In"
+              // TOGGLE
               Center(
                 child: TextButton(
                   onPressed: () {
@@ -373,8 +306,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     _isSignUp
                         ? 'Already have an account? Sign In'
                         : 'Don\'t have an account? Sign Up',
-                    style: const TextStyle(
-                      color: Color(0xFFFF6B00),
+                    style: GoogleFonts.raleway(
+                      color: AppTheme.primaryCoral,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

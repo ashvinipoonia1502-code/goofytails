@@ -1,63 +1,34 @@
 import 'package:flutter/material.dart';
-import 'login_screen.dart';
+import '../theme/app_theme.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
-
-  @override
-  State<SplashScreen> createState() => _SplashScreenState();
-}
-
-class _SplashScreenState extends State<SplashScreen> {
-  @override
-  void initState() {
-    super.initState();
-    _navigateToLogin();
-  }
-
-  void _navigateToLogin() async {
-    await Future.delayed(const Duration(seconds: 2));
-    if (mounted) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const LoginScreen()),
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFF6B00),
+      backgroundColor: AppTheme.white,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            Image.asset('assets/images/goofytails_logo.png', height: 90),
+            const SizedBox(height: 16),
             Container(
-              width: 100,
-              height: 100,
+              width: 40,
+              height: 3,
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: const Center(
-                child: Text('🐾', style: TextStyle(fontSize: 50)),
+                color: AppTheme.primaryCoral,
+                borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const SizedBox(height: 24),
-            const Text(
-              'GOOFYTAILS',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 2,
+            const SizedBox(height: 16),
+            Text(
+              'PREMIUM PET NUTRITION',
+              style: AppTheme.caption.copyWith(
+                color: AppTheme.bodyText,
+                letterSpacing: 2.0,
               ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Premium pet nutrition',
-              style: TextStyle(color: Colors.white70, fontSize: 16),
             ),
           ],
         ),

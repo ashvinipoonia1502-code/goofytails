@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../theme/app_theme.dart';
 
 class AddPetScreen extends StatefulWidget {
   const AddPetScreen({super.key});
@@ -10,45 +11,27 @@ class AddPetScreen extends StatefulWidget {
 }
 
 class _AddPetScreenState extends State<AddPetScreen> {
-  // Controllers for each input field
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _breedController = TextEditingController();
   final TextEditingController _weightController = TextEditingController();
-
-  // Selected species — default is Dog
   String _selectedSpecies = 'Dog';
-
-  // Selected date of birth
   DateTime? _selectedDOB;
-
-  // Loading state
   bool _isLoading = false;
-
-  // Error message
   String? _errorMessage;
 
-  // This function saves pet to Firestore
   void _savePet() async {
-    // Validate — make sure name is filled
     if (_nameController.text.trim().isEmpty) {
       setState(() {
         _errorMessage = 'Please enter your pet\'s name';
       });
       return;
     }
-
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
-
     try {
-      // Get current user ID
-      // Every user has a unique ID in Firebase
       final userId = FirebaseAuth.instance.currentUser!.uid;
-
-      // Save pet to Firestore
-      // Structure: users → userId → pets → (auto ID)
       await FirebaseFirestore.instance
           .collection('users')
           .doc(userId)
@@ -63,11 +46,7 @@ class _AddPetScreenState extends State<AddPetScreen> {
                 : null,
             'createdAt': DateTime.now().toIso8601String(),
           });
-
-      // Go back to profile screen
-      if (mounted) {
-        Navigator.pop(context);
-      }
+      if (mounted) Navigator.pop(context);
     } catch (e) {
       setState(() {
         _errorMessage = 'Failed to save pet. Please try again.';
@@ -76,27 +55,21 @@ class _AddPetScreenState extends State<AddPetScreen> {
     }
   }
 
-  // This opens date picker for DOB
   void _pickDOB() async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      // Default shown date
       initialDate: DateTime(2020),
-      // Earliest allowed date
       firstDate: DateTime(2000),
-      // Latest allowed date — today
       lastDate: DateTime.now(),
       builder: (context, child) {
-        // Change calendar color to orange
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(primary: Color(0xFFFF6B00)),
+            colorScheme: ColorScheme.light(primary: AppTheme.primaryCoral),
           ),
           child: child!,
         );
       },
     );
-
     if (picked != null) {
       setState(() {
         _selectedDOB = picked;
@@ -111,31 +84,24 @@ class _AddPetScreenState extends State<AddPetScreen> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        // Back arrow
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF1A1A1A)),
+          icon: Icon(Icons.arrow_back, color: AppTheme.darkText),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Add Pet',
-          style: TextStyle(
-            color: Color(0xFF1A1A1A),
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        title: Text('Add Pet', style: AppTheme.subHeading),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // PET AVATAR — just a big emoji for now
+            // PET AVATAR
             Center(
               child: Container(
                 width: 100,
                 height: 100,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF0E6),
+                  color: AppTheme.lightCoral,
                   shape: BoxShape.circle,
                 ),
                 child: const Center(
@@ -146,29 +112,20 @@ class _AddPetScreenState extends State<AddPetScreen> {
 
             const SizedBox(height: 32),
 
-            // SPECIES SELECTOR — Dog or Cat
-            const Text(
-              'Species',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-            ),
+            // SPECIES SELECTOR
+            Text('Species', style: AppTheme.bodyBold),
             const SizedBox(height: 8),
             Row(
               children: [
-                // DOG button
                 Expanded(
                   child: GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _selectedSpecies = 'Dog';
-                      });
-                    },
+                    onTap: () => setState(() => _selectedSpecies = 'Dog'),
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       decoration: BoxDecoration(
-                        // Orange if selected, grey if not
                         color: _selectedSpecies == 'Dog'
-                            ? const Color(0xFFFF6B00)
-                            : const Color(0xFFF5F5F5),
+                            ? AppTheme.primaryCoral
+                            : AppTheme.backgroundGrey,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Center(
@@ -186,20 +143,15 @@ class _AddPetScreenState extends State<AddPetScreen> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                // CAT button
                 Expanded(
                   child: GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _selectedSpecies = 'Cat';
-                      });
-                    },
+                    onTap: () => setState(() => _selectedSpecies = 'Cat'),
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       decoration: BoxDecoration(
                         color: _selectedSpecies == 'Cat'
-                            ? const Color(0xFFFF6B00)
-                            : const Color(0xFFF5F5F5),
+                            ? AppTheme.primaryCoral
+                            : AppTheme.backgroundGrey,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Center(
@@ -222,10 +174,7 @@ class _AddPetScreenState extends State<AddPetScreen> {
             const SizedBox(height: 20),
 
             // PET NAME
-            const Text(
-              'Pet Name',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-            ),
+            Text('Pet Name', style: AppTheme.bodyBold),
             const SizedBox(height: 8),
             TextField(
               controller: _nameController,
@@ -233,7 +182,7 @@ class _AddPetScreenState extends State<AddPetScreen> {
                 hintText: 'e.g. Max, Luna, Bruno',
                 hintStyle: const TextStyle(color: Colors.grey),
                 filled: true,
-                fillColor: const Color(0xFFF5F5F5),
+                fillColor: AppTheme.backgroundGrey,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -244,10 +193,7 @@ class _AddPetScreenState extends State<AddPetScreen> {
             const SizedBox(height: 20),
 
             // BREED
-            const Text(
-              'Breed',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-            ),
+            Text('Breed', style: AppTheme.bodyBold),
             const SizedBox(height: 8),
             TextField(
               controller: _breedController,
@@ -255,7 +201,7 @@ class _AddPetScreenState extends State<AddPetScreen> {
                 hintText: 'e.g. Beagle, Labrador, Persian',
                 hintStyle: const TextStyle(color: Colors.grey),
                 filled: true,
-                fillColor: const Color(0xFFF5F5F5),
+                fillColor: AppTheme.backgroundGrey,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -266,10 +212,7 @@ class _AddPetScreenState extends State<AddPetScreen> {
             const SizedBox(height: 20),
 
             // WEIGHT
-            const Text(
-              'Weight (kg)',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-            ),
+            Text('Weight (kg)', style: AppTheme.bodyBold),
             const SizedBox(height: 8),
             TextField(
               controller: _weightController,
@@ -278,7 +221,7 @@ class _AddPetScreenState extends State<AddPetScreen> {
                 hintText: 'e.g. 15',
                 hintStyle: const TextStyle(color: Colors.grey),
                 filled: true,
-                fillColor: const Color(0xFFF5F5F5),
+                fillColor: AppTheme.backgroundGrey,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -289,10 +232,7 @@ class _AddPetScreenState extends State<AddPetScreen> {
             const SizedBox(height: 20),
 
             // DATE OF BIRTH
-            const Text(
-              'Date of Birth',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-            ),
+            Text('Date of Birth', style: AppTheme.bodyBold),
             const SizedBox(height: 8),
             GestureDetector(
               onTap: _pickDOB,
@@ -300,25 +240,24 @@ class _AddPetScreenState extends State<AddPetScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF5F5F5),
+                  color: AppTheme.backgroundGrey,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.calendar_today_outlined,
                       color: Colors.grey,
                       size: 18,
                     ),
                     const SizedBox(width: 10),
                     Text(
-                      // If date selected show it, else show placeholder
                       _selectedDOB != null
                           ? '${_selectedDOB!.day}/${_selectedDOB!.month}/${_selectedDOB!.year}'
                           : 'Select date of birth',
                       style: TextStyle(
                         color: _selectedDOB != null
-                            ? const Color(0xFF1A1A1A)
+                            ? AppTheme.darkText
                             : Colors.grey,
                       ),
                     ),
@@ -364,22 +303,10 @@ class _AddPetScreenState extends State<AddPetScreen> {
               height: 56,
               child: ElevatedButton(
                 onPressed: _isLoading ? null : _savePet,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFFF6B00),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
+                style: AppTheme.primaryButton,
                 child: _isLoading
                     ? const CircularProgressIndicator(color: Colors.white)
-                    : const Text(
-                        'Save Pet',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                    : Text('Save Pet', style: AppTheme.buttonText),
               ),
             ),
 

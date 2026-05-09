@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../services/wallet_service.dart';
 import '../services/payment_service.dart';
+import '../theme/app_theme.dart';
 
 class WalletScreen extends StatefulWidget {
   const WalletScreen({super.key});
@@ -20,7 +21,6 @@ class _WalletScreenState extends State<WalletScreen> {
   void initState() {
     super.initState();
     _paymentService = PaymentService();
-
     _paymentService.onSuccess = (amount) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -31,7 +31,6 @@ class _WalletScreenState extends State<WalletScreen> {
         );
       }
     };
-
     _paymentService.onError = (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -49,7 +48,6 @@ class _WalletScreenState extends State<WalletScreen> {
 
   void _showAddMoneySheet() {
     final amountController = TextEditingController();
-    bool isLoading = false;
 
     showModalBottomSheet(
       context: context,
@@ -72,7 +70,6 @@ class _WalletScreenState extends State<WalletScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // DRAG HANDLE
                   Center(
                     child: Container(
                       width: 40,
@@ -83,29 +80,17 @@ class _WalletScreenState extends State<WalletScreen> {
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 20),
-
-                  const Text(
-                    'Add Money',
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                  ),
-
+                  Text('Add Money', style: AppTheme.subHeading),
                   const SizedBox(height: 20),
-
-                  // AMOUNT LABEL
-                  const Text(
+                  Text(
                     'AMOUNT',
-                    style: TextStyle(
-                      fontSize: 12,
+                    style: AppTheme.caption.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: Colors.grey,
                       letterSpacing: 1,
                     ),
                   ),
                   const SizedBox(height: 8),
-
-                  // AMOUNT INPUT
                   TextField(
                     controller: amountController,
                     keyboardType: TextInputType.number,
@@ -116,23 +101,20 @@ class _WalletScreenState extends State<WalletScreen> {
                     ),
                     decoration: InputDecoration(
                       prefixText: '₹ ',
-                      prefixStyle: const TextStyle(
+                      prefixStyle: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1A1A1A),
+                        color: AppTheme.darkText,
                       ),
                       filled: true,
-                      fillColor: const Color(0xFFF5F5F5),
+                      fillColor: AppTheme.backgroundGrey,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 16),
-
-                  // QUICK AMOUNT BUTTONS
                   Row(
                     children: [100, 200, 500, 1000].map((amount) {
                       return Padding(
@@ -147,16 +129,14 @@ class _WalletScreenState extends State<WalletScreen> {
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFF0E6),
+                              color: AppTheme.lightCoral,
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: const Color(0xFFFF6B00),
-                              ),
+                              border: Border.all(color: AppTheme.primaryCoral),
                             ),
                             child: Text(
                               '₹$amount',
-                              style: const TextStyle(
-                                color: Color(0xFFFF6B00),
+                              style: TextStyle(
+                                color: AppTheme.primaryCoral,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
                               ),
@@ -166,16 +146,9 @@ class _WalletScreenState extends State<WalletScreen> {
                       );
                     }).toList(),
                   ),
-
                   const SizedBox(height: 24),
-
-                  // PAYMENT METHOD
-                  const Text(
-                    'Payment Method',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                  ),
+                  Text('Payment Method', style: AppTheme.bodyBold),
                   const SizedBox(height: 12),
-
                   Row(
                     children: [
                       _PaymentMethodCard(
@@ -203,50 +176,26 @@ class _WalletScreenState extends State<WalletScreen> {
                       ),
                     ],
                   ),
-
                   const SizedBox(height: 24),
-
-                  // ADD MONEY BUTTON
                   SizedBox(
                     width: double.infinity,
                     height: 56,
                     child: ElevatedButton(
-                      onPressed: isLoading
-                          ? null
-                          : () {
-                              final amountText = amountController.text.trim();
-                              if (amountText.isEmpty) return;
-
-                              final amount = double.tryParse(amountText);
-                              if (amount == null || amount <= 0) return;
-
-                              // Close sheet first
-                              Navigator.pop(context);
-
-                              // Open Razorpay
-                              final user = FirebaseAuth.instance.currentUser;
-                              _paymentService.openPayment(
-                                amount: amount,
-                                userEmail: user?.email ?? '',
-                                userName: user?.email ?? 'User',
-                              );
-                            },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFFF6B00),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: isLoading
-                          ? const CircularProgressIndicator(color: Colors.white)
-                          : const Text(
-                              'Add Money',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+                      onPressed: () {
+                        final amountText = amountController.text.trim();
+                        if (amountText.isEmpty) return;
+                        final amount = double.tryParse(amountText);
+                        if (amount == null || amount <= 0) return;
+                        Navigator.pop(context);
+                        final user = FirebaseAuth.instance.currentUser;
+                        _paymentService.openPayment(
+                          amount: amount,
+                          userEmail: user?.email ?? '',
+                          userName: user?.email ?? 'User',
+                        );
+                      },
+                      style: AppTheme.primaryButton,
+                      child: Text('Add Money', style: AppTheme.buttonText),
                     ),
                   ),
                 ],
@@ -267,53 +216,14 @@ class _WalletScreenState extends State<WalletScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // TOP BAR
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFF6B00),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Center(
-                              child: Text('🐾', style: TextStyle(fontSize: 18)),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Text(
-                            'GOOFYTAILS',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFFFF6B00),
-                            ),
-                          ),
-                        ],
-                      ),
-                      // const Icon(Icons.person_outline, size: 28),
-                    ],
+                  AppTheme.screenHeader(
+                    title: 'WALLET',
+                    subtitle: 'Manage your pet care funds',
                   ),
-
-                  const SizedBox(height: 20),
-
-                  const Text(
-                    'Wallet',
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-                  ),
-                  const Text(
-                    'Manage your pet care funds',
-                    style: TextStyle(color: Colors.grey, fontSize: 14),
-                  ),
-
                   const SizedBox(height: 24),
 
                   // BALANCE CARD
@@ -321,22 +231,20 @@ class _WalletScreenState extends State<WalletScreen> {
                     stream: _walletService.getBalance(),
                     builder: (context, snapshot) {
                       final balance = snapshot.data ?? 0.0;
-
                       return Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(28),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFF6B00),
+                          color: AppTheme.primaryCoral,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Available Balance',
-                              style: TextStyle(
+                              style: AppTheme.body.copyWith(
                                 color: Colors.white70,
-                                fontSize: 14,
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -360,19 +268,19 @@ class _WalletScreenState extends State<WalletScreen> {
                                   color: Colors.white,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: const Row(
+                                child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Icon(
                                       Icons.add,
-                                      color: Color(0xFFFF6B00),
+                                      color: AppTheme.primaryCoral,
                                       size: 18,
                                     ),
-                                    SizedBox(width: 6),
+                                    const SizedBox(width: 6),
                                     Text(
                                       'Add Money',
                                       style: TextStyle(
-                                        color: Color(0xFFFF6B00),
+                                        color: AppTheme.primaryCoral,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -391,64 +299,15 @@ class _WalletScreenState extends State<WalletScreen> {
                   // TABS
                   Row(
                     children: [
-                      GestureDetector(
-                        onTap: () => setState(() => _selectedTab = 0),
-                        child: Column(
-                          children: [
-                            Text(
-                              'Transactions',
-                              style: TextStyle(
-                                color: _selectedTab == 0
-                                    ? const Color(0xFFFF6B00)
-                                    : Colors.grey,
-                                fontWeight: _selectedTab == 0
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            if (_selectedTab == 0)
-                              Container(
-                                height: 2,
-                                width: 80,
-                                color: const Color(0xFFFF6B00),
-                              ),
-                          ],
-                        ),
-                      ),
+                      _buildTab('Transactions', 0),
                       const SizedBox(width: 24),
-                      GestureDetector(
-                        onTap: () => setState(() => _selectedTab = 1),
-                        child: Column(
-                          children: [
-                            Text(
-                              'Order History',
-                              style: TextStyle(
-                                color: _selectedTab == 1
-                                    ? const Color(0xFFFF6B00)
-                                    : Colors.grey,
-                                fontWeight: _selectedTab == 1
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            if (_selectedTab == 1)
-                              Container(
-                                height: 2,
-                                width: 80,
-                                color: const Color(0xFFFF6B00),
-                              ),
-                          ],
-                        ),
-                      ),
+                      _buildTab('Order History', 1),
                     ],
                   ),
                 ],
               ),
             ),
 
-            // TRANSACTIONS LIST
             Expanded(
               child: _selectedTab == 0
                   ? _buildTransactionsList()
@@ -460,54 +319,68 @@ class _WalletScreenState extends State<WalletScreen> {
     );
   }
 
+  Widget _buildTab(String label, int index) {
+    final isSelected = _selectedTab == index;
+    return GestureDetector(
+      onTap: () => setState(() => _selectedTab = index),
+      child: Column(
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: isSelected ? AppTheme.primaryCoral : Colors.grey,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            ),
+          ),
+          const SizedBox(height: 4),
+          if (isSelected)
+            Container(height: 2, width: 80, color: AppTheme.primaryCoral),
+        ],
+      ),
+    );
+  }
+
   Widget _buildTransactionsList() {
     return StreamBuilder<QuerySnapshot>(
       stream: _walletService.getTransactions(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
-            child: CircularProgressIndicator(color: Color(0xFFFF6B00)),
+          return Center(
+            child: CircularProgressIndicator(color: AppTheme.primaryCoral),
           );
         }
-
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-          return const Center(
+          return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.receipt_long_outlined, size: 64, color: Colors.grey),
-                SizedBox(height: 16),
+                const Icon(
+                  Icons.receipt_long_outlined,
+                  size: 64,
+                  color: Colors.grey,
+                ),
+                const SizedBox(height: 16),
                 Text(
                   'No transactions yet',
-                  style: TextStyle(color: Colors.grey, fontSize: 16),
+                  style: AppTheme.body.copyWith(fontSize: 16),
                 ),
-                SizedBox(height: 8),
-                Text(
-                  'Add money to get started',
-                  style: TextStyle(color: Colors.grey, fontSize: 13),
-                ),
+                const SizedBox(height: 8),
+                Text('Add money to get started', style: AppTheme.caption),
               ],
             ),
           );
         }
-
         final transactions = snapshot.data!.docs;
-
         return ListView.builder(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           itemCount: transactions.length,
           itemBuilder: (context, index) {
             final data = transactions[index].data() as Map<String, dynamic>;
             final isCredit = data['type'] == 'credit';
-
             return Container(
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFEEEEEE)),
-              ),
+              decoration: AppTheme.cardDecoration,
               child: Row(
                 children: [
                   Container(
@@ -525,32 +398,23 @@ class _WalletScreenState extends State<WalletScreen> {
                       size: 20,
                     ),
                   ),
-
                   const SizedBox(width: 12),
-
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           data['description'] ?? '',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
-                          ),
+                          style: AppTheme.bodyBold,
                         ),
                         const SizedBox(height: 4),
                         Text(
                           data['createdAt']?.substring(0, 10) ?? '',
-                          style: const TextStyle(
-                            color: Colors.grey,
-                            fontSize: 12,
-                          ),
+                          style: AppTheme.caption,
                         ),
                       ],
                     ),
                   ),
-
                   Text(
                     '${isCredit ? '+' : '-'}₹${(data['amount'] as num).toStringAsFixed(2)}',
                     style: TextStyle(
@@ -571,7 +435,6 @@ class _WalletScreenState extends State<WalletScreen> {
   Widget _buildOrderHistory() {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return const SizedBox.shrink();
-
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
           .collection('users')
@@ -581,31 +444,30 @@ class _WalletScreenState extends State<WalletScreen> {
           .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
-            child: CircularProgressIndicator(color: Color(0xFFFF6B00)),
+          return Center(
+            child: CircularProgressIndicator(color: AppTheme.primaryCoral),
           );
         }
-
-        // No orders yet — show empty state
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-          return const Center(
+          return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.shopping_bag_outlined, size: 64, color: Colors.grey),
-                SizedBox(height: 16),
+                const Icon(
+                  Icons.shopping_bag_outlined,
+                  size: 64,
+                  color: Colors.grey,
+                ),
+                const SizedBox(height: 16),
                 Text(
                   'No orders yet',
-                  style: TextStyle(color: Colors.grey, fontSize: 16),
+                  style: AppTheme.body.copyWith(fontSize: 16),
                 ),
               ],
             ),
           );
         }
-
-        // Has orders — show list
         final orders = snapshot.data!.docs;
-
         return ListView.builder(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           itemCount: orders.length,
@@ -613,50 +475,37 @@ class _WalletScreenState extends State<WalletScreen> {
             final data = orders[index].data() as Map<String, dynamic>;
             final status = data['status'] ?? 'confirmed';
             final isOneTime = data['type'] == 'one-time';
-
             return Container(
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFEEEEEE)),
-              ),
+              decoration: AppTheme.cardDecoration,
               child: Row(
                 children: [
-                  // Order icon
                   Container(
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFF0E6),
+                      color: AppTheme.lightCoral,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.shopping_bag_outlined,
-                      color: Color(0xFFFF6B00),
+                      color: AppTheme.primaryCoral,
                       size: 20,
                     ),
                   ),
-
                   const SizedBox(width: 12),
-
-                  // Order details
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           data['productName'] ?? '',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
-                          ),
+                          style: AppTheme.bodyBold,
                         ),
                         const SizedBox(height: 4),
                         Row(
                           children: [
-                            // Type badge
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,
@@ -665,7 +514,7 @@ class _WalletScreenState extends State<WalletScreen> {
                               decoration: BoxDecoration(
                                 color: isOneTime
                                     ? const Color(0xFFE8F4FD)
-                                    : const Color(0xFFFFF0E6),
+                                    : AppTheme.lightCoral,
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
@@ -675,34 +524,26 @@ class _WalletScreenState extends State<WalletScreen> {
                                   fontWeight: FontWeight.bold,
                                   color: isOneTime
                                       ? const Color(0xFF3B82F6)
-                                      : const Color(0xFFFF6B00),
+                                      : AppTheme.primaryCoral,
                                 ),
                               ),
                             ),
                             const SizedBox(width: 8),
                             Text(
                               data['createdAt']?.substring(0, 10) ?? '',
-                              style: const TextStyle(
-                                color: Colors.grey,
-                                fontSize: 11,
-                              ),
+                              style: AppTheme.caption,
                             ),
                           ],
                         ),
                       ],
                     ),
                   ),
-
-                  // Price
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
                         '₹${(data['price'] as num).toStringAsFixed(2)}',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
+                        style: AppTheme.bodyBold,
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -738,20 +579,12 @@ class _PaymentMethodCard extends StatelessWidget {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFEEEEEE)),
-        ),
+        decoration: AppTheme.cardDecoration,
         child: Column(
           children: [
             Icon(icon, color: Colors.grey, size: 28),
             const SizedBox(height: 8),
-            Text(
-              label,
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
-              textAlign: TextAlign.center,
-            ),
+            Text(label, style: AppTheme.caption, textAlign: TextAlign.center),
           ],
         ),
       ),

@@ -4,13 +4,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'add_pet_screen.dart';
 import 'settings_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../theme/app_theme.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // Safety check — if user logged out, return empty container
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       return const Scaffold(backgroundColor: Colors.white);
@@ -24,124 +24,78 @@ class ProfileScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // TOP BAR
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  // GoofyTails logo
-                  Row(
-                    children: [
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFF6B00),
-                          borderRadius: BorderRadius.circular(8),
+              // HEADER — same logo/heading/spacing as every screen
+              AppTheme.screenHeader(
+                title: 'MY PROFILE',
+                subtitle:
+                    'Welcome back, ${user.email ?? user.phoneNumber ?? 'User'}',
+                trailing: PopupMenuButton<String>(
+                  icon: const Icon(Icons.person_outline, size: 28),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  offset: const Offset(0, 40),
+                  onSelected: (value) async {
+                    if (value == 'logout') {
+                      await AuthService().signOut();
+                    } else if (value == 'settings') {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const SettingsScreen(),
                         ),
-                        child: const Center(
-                          child: Text('🐾', style: TextStyle(fontSize: 18)),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'GOOFYTAILS',
+                      );
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    const PopupMenuItem<String>(
+                      enabled: false,
+                      child: Text(
+                        'My Account',
                         style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFFFF6B00),
+                          color: Colors.grey,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                    ],
-                  ),
-
-                  // PROFILE ICON with popup menu
-                  PopupMenuButton<String>(
-                    icon: const Icon(Icons.person_outline, size: 28),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
                     ),
-                    offset: const Offset(0, 40),
-                    onSelected: (value) async {
-                      if (value == 'logout') {
-                        await AuthService().signOut();
-                      } else if (value == 'settings') {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const SettingsScreen(),
+                    const PopupMenuDivider(),
+                    const PopupMenuItem<String>(
+                      value: 'settings',
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.settings_outlined,
+                            color: AppTheme.primaryCoral,
+                            size: 18,
                           ),
-                        );
-                      }
-                    },
-                    itemBuilder: (context) => [
-                      const PopupMenuItem<String>(
-                        enabled: false,
-                        child: Text(
-                          'My Account',
-                          style: TextStyle(
-                            color: Colors.grey,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
+                          SizedBox(width: 12),
+                          Text(
+                            'Settings',
+                            style: TextStyle(fontWeight: FontWeight.w600),
                           ),
-                        ),
+                        ],
                       ),
-                      const PopupMenuDivider(),
-                      const PopupMenuItem<String>(
-                        value: 'settings',
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.settings_outlined,
-                              color: Color(0xFFFF6B00),
-                              size: 18,
+                    ),
+                    const PopupMenuDivider(),
+                    const PopupMenuItem<String>(
+                      value: 'logout',
+                      child: Row(
+                        children: [
+                          Icon(Icons.logout, color: Colors.red, size: 18),
+                          SizedBox(width: 12),
+                          Text(
+                            'Log Out',
+                            style: TextStyle(
+                              color: Colors.red,
+                              fontWeight: FontWeight.w600,
                             ),
-                            SizedBox(width: 12),
-                            Text(
-                              'Settings',
-                              style: TextStyle(
-                                color: Color(0xFF1A1A1A),
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                      const PopupMenuDivider(),
-                      const PopupMenuItem<String>(
-                        value: 'logout',
-                        child: Row(
-                          children: [
-                            Icon(Icons.logout, color: Colors.red, size: 18),
-                            SizedBox(width: 12),
-                            Text(
-                              'Log Out',
-                              style: TextStyle(
-                                color: Colors.red,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 32),
-
-              // MY PROFILE heading
-              const Text(
-                'My Profile',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A1A1A),
+                    ),
+                  ],
                 ),
-              ),
-              Text(
-                'Welcome back, ${user.email ?? user.phoneNumber ?? 'User'}',
-                style: const TextStyle(fontSize: 14, color: Colors.grey),
               ),
 
               const SizedBox(height: 32),
@@ -165,13 +119,13 @@ class ProfileScreen extends StatelessWidget {
                     },
                     icon: const Icon(
                       Icons.add,
-                      color: Color(0xFFFF6B00),
+                      color: AppTheme.primaryCoral,
                       size: 16,
                     ),
                     label: const Text(
                       'Add Pet',
                       style: TextStyle(
-                        color: Color(0xFFFF6B00),
+                        color: AppTheme.primaryCoral,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -192,7 +146,7 @@ class ProfileScreen extends StatelessWidget {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(
                       child: CircularProgressIndicator(
-                        color: Color(0xFFFF6B00),
+                        color: AppTheme.primaryCoral,
                       ),
                     );
                   }
@@ -202,7 +156,7 @@ class ProfileScreen extends StatelessWidget {
                       width: double.infinity,
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF5F5F5),
+                        color: AppTheme.backgroundGrey,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: const Column(
@@ -234,18 +188,7 @@ class ProfileScreen extends StatelessWidget {
                       return Container(
                         margin: const EdgeInsets.only(bottom: 12),
                         padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xFFEEEEEE)),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.05),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
+                        decoration: AppTheme.cardDecoration,
                         child: Row(
                           children: [
                             Container(

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../services/subscription_service.dart';
 import '../services/wallet_service.dart';
+import '../theme/app_theme.dart';
 
 class SubscribeSheet extends StatefulWidget {
-  // Product details passed from shop screen
   final String productId;
   final String productName;
   final double price;
@@ -22,37 +22,27 @@ class SubscribeSheet extends StatefulWidget {
 class _SubscribeSheetState extends State<SubscribeSheet> {
   final SubscriptionService _subService = SubscriptionService();
   final WalletService _walletService = WalletService();
-
-  // Selected frequency — default is monthly
   String _selectedFrequency = 'monthly';
-
   bool _isLoading = false;
 
-  // Calculate discounted price
-  // 15% off for subscribers
   double get _discountedPrice => widget.price * 0.85;
 
   void _subscribe() async {
     setState(() => _isLoading = true);
-
     final error = await _subService.subscribe(
       productId: widget.productId,
       productName: widget.productName,
       price: widget.price,
       frequency: _selectedFrequency,
     );
-
     setState(() => _isLoading = false);
-
     if (error != null) {
-      // Show error message
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(error), backgroundColor: Colors.red),
         );
       }
     } else {
-      // Success! Close sheet and show success message
       if (mounted) {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -92,37 +82,29 @@ class _SubscribeSheetState extends State<SubscribeSheet> {
           const SizedBox(height: 20),
 
           // PRODUCT NAME
-          Text(
-            widget.productName,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
+          Text(widget.productName, style: AppTheme.subHeading),
 
           const SizedBox(height: 8),
 
-          // PRICE ROW — original crossed out + discounted
+          // PRICE ROW
           Row(
             children: [
-              // Original price crossed out
               Text(
                 '₹${widget.price.toStringAsFixed(0)}',
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey,
+                style: AppTheme.body.copyWith(
                   decoration: TextDecoration.lineThrough,
                 ),
               ),
               const SizedBox(width: 8),
-              // Discounted price
               Text(
                 '₹${_discountedPrice.toStringAsFixed(2)}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFFFF6B00),
+                  color: AppTheme.primaryCoral,
                 ),
               ),
               const SizedBox(width: 8),
-              // 15% OFF badge
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -143,15 +125,10 @@ class _SubscribeSheetState extends State<SubscribeSheet> {
 
           const SizedBox(height: 24),
 
-          // FREQUENCY SELECTOR
-          const Text(
-            'Delivery Frequency',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-          ),
+          Text('Delivery Frequency', style: AppTheme.bodyBold),
 
           const SizedBox(height: 12),
 
-          // 3 frequency options
           _FrequencyOption(
             label: 'Weekly',
             sublabel: 'Every 7 days',
@@ -178,13 +155,12 @@ class _SubscribeSheetState extends State<SubscribeSheet> {
 
           const SizedBox(height: 24),
 
-          // WALLET BALANCE WARNING
+          // WALLET BALANCE
           StreamBuilder<double>(
             stream: _walletService.getBalance(),
             builder: (context, snapshot) {
               final balance = snapshot.data ?? 0.0;
               final hasEnough = balance >= _discountedPrice;
-
               return Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -232,34 +208,24 @@ class _SubscribeSheetState extends State<SubscribeSheet> {
             height: 56,
             child: ElevatedButton(
               onPressed: _isLoading ? null : _subscribe,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFFF6B00),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
+              style: AppTheme.primaryButton,
               child: _isLoading
                   ? const CircularProgressIndicator(color: Colors.white)
                   : Text(
                       'Subscribe for ₹${_discountedPrice.toStringAsFixed(2)}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: AppTheme.buttonText,
                     ),
             ),
           ),
 
           const SizedBox(height: 12),
 
-          // CANCEL BUTTON
           SizedBox(
             width: double.infinity,
             height: 44,
             child: TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+              child: Text('Cancel', style: AppTheme.body),
             ),
           ),
 
@@ -270,8 +236,6 @@ class _SubscribeSheetState extends State<SubscribeSheet> {
   }
 }
 
-// FREQUENCY OPTION widget
-// Shows one delivery frequency choice
 class _FrequencyOption extends StatelessWidget {
   final String label;
   final String sublabel;
@@ -290,28 +254,26 @@ class _FrequencyOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isSelected = value == selectedValue;
-
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFFFF0E6) : const Color(0xFFF5F5F5),
+          color: isSelected ? AppTheme.lightCoral : AppTheme.backgroundGrey,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? const Color(0xFFFF6B00) : Colors.transparent,
+            color: isSelected ? AppTheme.primaryCoral : Colors.transparent,
           ),
         ),
         child: Row(
           children: [
-            // Radio circle
             Container(
               width: 20,
               height: 20,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? const Color(0xFFFF6B00) : Colors.grey,
+                  color: isSelected ? AppTheme.primaryCoral : Colors.grey,
                   width: 2,
                 ),
               ),
@@ -320,9 +282,9 @@ class _FrequencyOption extends StatelessWidget {
                       child: Container(
                         width: 10,
                         height: 10,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Color(0xFFFF6B00),
+                          color: AppTheme.primaryCoral,
                         ),
                       ),
                     )
@@ -337,14 +299,11 @@ class _FrequencyOption extends StatelessWidget {
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: isSelected
-                        ? const Color(0xFFFF6B00)
-                        : const Color(0xFF1A1A1A),
+                        ? AppTheme.primaryCoral
+                        : AppTheme.darkText,
                   ),
                 ),
-                Text(
-                  sublabel,
-                  style: const TextStyle(fontSize: 12, color: Colors.grey),
-                ),
+                Text(sublabel, style: AppTheme.caption),
               ],
             ),
           ],
